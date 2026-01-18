@@ -1,0 +1,147 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+<meta charset="UTF-8">
+<title>SYSTEM BREACH</title>
+
+<style>
+html, body {
+    margin: 0;
+    padding: 0;
+    background: black;
+    color: #00ff00;
+    font-family: monospace;
+    width: 100%;
+    height: 100%;
+    overflow: hidden;
+}
+
+/* MATRIX */
+canvas {
+    position: fixed;
+    inset: 0;
+    z-index: 1;
+}
+
+/* INFO HACKER */
+#info {
+    position: fixed;
+    top: 10px;
+    left: 10px;
+    white-space: pre;
+    font-size: 14px;
+    z-index: 2;
+}
+
+/* TELA FINAL */
+#final {
+    position: fixed;
+    inset: 0;
+    background: black;
+    color: red;
+    display: none;
+    align-items: center;
+    justify-content: center;
+    text-align: center;
+    z-index: 10;
+}
+
+#final h1 {
+    font-size: 28px;
+    animation: piscar 1s infinite;
+}
+
+#final p {
+    color: #ff4444;
+    font-size: 16px;
+}
+
+@keyframes piscar {
+    0% { opacity: 1; }
+    50% { opacity: 0; }
+    100% { opacity: 1; }
+}
+</style>
+</head>
+<body>
+
+<canvas id="matrix"></canvas>
+<div id="info"></div>
+
+<div id="final">
+    <div>
+        <h1>SEU DISPOSITIVO FOI COMPROMETIDO</h1>
+        <p>
+        Todos os dados foram copiados.<br>
+        Acesso total concedido.<br><br>
+        Não tente desligar o aparelho.
+        </p>
+    </div>
+</div>
+
+<script>
+const canvas = document.getElementById("matrix");
+const ctx = canvas.getContext("2d");
+const info = document.getElementById("info");
+const finalTela = document.getElementById("final");
+
+canvas.width = window.innerWidth;
+canvas.height = window.innerHeight;
+
+const letras = "01ABCDEFGHIJKLMNOPQRSTUVWXYZ@#$%&";
+const fontSize = 16;
+const colunas = canvas.width / fontSize;
+const drops = Array(Math.floor(colunas)).fill(1);
+
+let matrixInterval;
+let infoInterval;
+
+function matrix() {
+    ctx.fillStyle = "rgba(0,0,0,0.05)";
+    ctx.fillRect(0, 0, canvas.width, canvas.height);
+
+    ctx.fillStyle = "#00ff00";
+    ctx.font = fontSize + "px monospace";
+
+    for (let i = 0; i < drops.length; i++) {
+        const text = letras[Math.floor(Math.random() * letras.length)];
+        ctx.fillText(text, i * fontSize, drops[i] * fontSize);
+
+        if (drops[i] * fontSize > canvas.height && Math.random() > 0.975) {
+            drops[i] = 0;
+        }
+        drops[i]++;
+    }
+}
+
+matrixInterval = setInterval(matrix, 33);
+
+infoInterval = setInterval(() => {
+info.textContent = `
+SYSTEM: BREACHED
+USER: UNKNOWN
+IP: 192.168.${Math.floor(Math.random()*255)}.${Math.floor(Math.random()*255)}
+DEVICE: ANDROID
+ACCESS: ROOT
+DATA COPIED: ${Math.floor(Math.random()*999999)} KB
+STATUS: ACTIVE
+`;
+}, 400);
+
+/* APÓS ALGUNS SEGUNDOS, TELA FINAL */
+setTimeout(() => {
+    clearInterval(matrixInterval);
+    clearInterval(infoInterval);
+    canvas.style.display = "none";
+    info.style.display = "none";
+    finalTela.style.display = "flex";
+}, 8000); // tempo em milissegundos (8s)
+
+window.onresize = () => {
+    canvas.width = window.innerWidth;
+    canvas.height = window.innerHeight;
+};
+</script>
+
+</body>
+</html>
